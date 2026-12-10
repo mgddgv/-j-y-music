@@ -1,0 +1,25 @@
+require("dotenv").config();
+const express = require("express");
+const session = require("express-session");
+const bcrypt = require("bcryptjs");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+const crypto = require("crypto");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+const ROOT = __dirname;
+const UPLOADS = path.join(ROOT, "uploads");
+const DATA_FILE = path.join(ROOT, "data.json");
+
+fs.mkdirSync(UPLOADS, { recursive: true });
+if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD ||
+    process.env.ADMIN_PASSWORD.length < 12 || !process.env.SESSION_SECRET) {
+  console.error("Please configure ADMIN_USERNAME, ADMIN_PASSWORD (12+ characters), and SESSION_SECRET in .env");
+  process.exit(1);
+}
+
+function readTracks() {
